@@ -463,7 +463,7 @@ NemoThumbnailCache::ThumbnailData NemoThumbnailCache::generateImageThumbnail(con
             return NemoThumbnailCache::ThumbnailData(path, QImage(), requestedSize);
         }
 
-        QImage img = readImageThumbnail(&ir, QSize(requestedSize, requestedSize), crop, Qt::FastTransformation);
+        QImage img = readImageThumbnail(&ir, QSize(requestedSize, requestedSize), crop, Qt::SmoothTransformation);
 
         if (img.data_ptr() && !img.data_ptr()->checkForAlphaPixels()) {
             convertImageToFormat(&img, QImage::Format_RGB32);

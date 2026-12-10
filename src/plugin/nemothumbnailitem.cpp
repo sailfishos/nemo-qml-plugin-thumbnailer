@@ -292,6 +292,7 @@ QSGNode *NemoThumbnailItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeDat
                 m_fillMode == PreserveAspectFit ? Qt::KeepAspectRatio : Qt::KeepAspectRatioByExpanding));
     rect.moveCenter(QPointF(width() / 2, height() / 2));
     node->setRect(rect);
+    node->setFiltering(smooth() ? QSGTexture::Linear : QSGTexture::Nearest);
 
     return node;
 }
@@ -632,7 +633,7 @@ void NemoThumbnailLoader::run()
         if (tryCache) {
             NemoThumbnailCache::ThumbnailData thumbnail
                     = NemoThumbnailCache::instance()->existingThumbnail(fileName, requestedSize, crop);
-            QImage image = thumbnail.getScaledImage(requestedSize, crop);
+            QImage image = thumbnail.getScaledImage(requestedSize, crop, Qt::SmoothTransformation);
 
             locker.relock();
             request->loading = false;
@@ -652,7 +653,7 @@ void NemoThumbnailLoader::run()
         } else {
             NemoThumbnailCache::ThumbnailData thumbnail
                     = NemoThumbnailCache::instance()->requestThumbnail(fileName, requestedSize, crop, true, mimeType);
-            QImage image = thumbnail.getScaledImage(requestedSize, crop);
+            QImage image = thumbnail.getScaledImage(requestedSize, crop, Qt::SmoothTransformation);
 
             locker.relock();
             request->loading = false;
