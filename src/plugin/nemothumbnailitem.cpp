@@ -57,7 +57,7 @@ int thumbnailerMaxCost()
 int MaximumSaneSize = 10000;
 }
 
-ThumbnailRequest::ThumbnailRequest(NemoThumbnailItem *item, const QString &fileName, uint cacheKey)
+ThumbnailRequest::ThumbnailRequest(NemoThumbnailItem *item, const QString &fileName, const QString &cacheKey)
     : cacheKey(cacheKey)
     , fileName(fileName)
     , mimeType(item->m_mimeType)
@@ -433,10 +433,10 @@ void NemoThumbnailLoader::updateRequest(NemoThumbnailItem *item, bool identityCh
         const bool crop = item->m_fillMode == NemoThumbnailItem::PreserveAspectCrop;
 
         // Create an identifier for this request's data
-        const uint cacheKey = qHash(crop)
-                ^ qHash(item->m_sourceSize.width())
-                ^ qHash(item->m_sourceSize.height())
-                ^ qHash(fileName);
+        const QString cacheKey = fileName + QStringLiteral(":%1x%2%3").arg(
+                    QString::number(item->m_sourceSize.width()),
+                    QString::number(item->m_sourceSize.height()),
+                    crop ? QStringLiteral("c") : QStringLiteral("f"));
 
         item->m_request = m_requestCache.value(cacheKey);
 
