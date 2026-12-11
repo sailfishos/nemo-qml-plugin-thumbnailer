@@ -57,7 +57,7 @@ int thumbnailerMaxCost()
 int MaximumSaneSize = 10000;
 }
 
-ThumbnailRequest::ThumbnailRequest(NemoThumbnailItem *item, const QString &fileName, uint cacheKey)
+ThumbnailRequest::ThumbnailRequest(NemoThumbnailItem *item, const QString &fileName, const QString &cacheKey)
     : cacheKey(cacheKey)
     , fileName(fileName)
     , mimeType(item->m_mimeType)
@@ -292,6 +292,7 @@ QSGNode *NemoThumbnailItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeDat
                 m_fillMode == PreserveAspectFit ? Qt::KeepAspectRatio : Qt::KeepAspectRatioByExpanding));
     rect.moveCenter(QPointF(width() / 2, height() / 2));
     node->setRect(rect);
+    node->setFiltering(smooth() ? QSGTexture::Linear : QSGTexture::Nearest);
 
     return node;
 }
@@ -433,10 +434,10 @@ void NemoThumbnailLoader::updateRequest(NemoThumbnailItem *item, bool identityCh
         const bool crop = item->m_fillMode == NemoThumbnailItem::PreserveAspectCrop;
 
         // Create an identifier for this request's data
-        const uint cacheKey = qHash(crop)
-                ^ qHash(item->m_sourceSize.width())
-                ^ qHash(item->m_sourceSize.height())
-                ^ qHash(fileName);
+        const QString cacheKey = fileName + QStringLiteral(":%1x%2%3").arg(
+                    QString::number(item->m_sourceSize.width()),
+                    QString::number(item->m_sourceSize.height()),
+                    crop ? QStringLiteral("c") : QStringLiteral("f"));
 
         item->m_request = m_requestCache.value(cacheKey);
 
@@ -632,7 +633,7 @@ void NemoThumbnailLoader::run()
         if (tryCache) {
             NemoThumbnailCache::ThumbnailData thumbnail
                     = NemoThumbnailCache::instance()->existingThumbnail(fileName, requestedSize, crop);
-            QImage image = thumbnail.getScaledImage(requestedSize, crop);
+            QImage image = thumbnail.getScaledImage(requestedSize, crop, Qt::SmoothTransformation);
 
             locker.relock();
             request->loading = false;
@@ -652,7 +653,7 @@ void NemoThumbnailLoader::run()
         } else {
             NemoThumbnailCache::ThumbnailData thumbnail
                     = NemoThumbnailCache::instance()->requestThumbnail(fileName, requestedSize, crop, true, mimeType);
-            QImage image = thumbnail.getScaledImage(requestedSize, crop);
+            QImage image = thumbnail.getScaledImage(requestedSize, crop, Qt::SmoothTransformation);
 
             locker.relock();
             request->loading = false;

@@ -118,24 +118,26 @@ unsigned increaseSize(unsigned size, unsigned screenWidth, unsigned screenHeight
 {
     const unsigned candidates[] = { NemoThumbnailCache::Small, NemoThumbnailCache::Medium, NemoThumbnailCache::Large,
                                     NemoThumbnailCache::ExtraLarge, screenWidth, screenHeight };
-    for (int i = 0; i < lengthOf(candidates) - 1; ++i) {
-        if (candidates[i] == size) {
-            return candidates[i] + 1;
+    unsigned next = NemoThumbnailCache::None;
+    for (int i = 0; i < lengthOf(candidates); ++i) {
+        if (candidates[i] > size && (next == NemoThumbnailCache::None || candidates[i] < next)) {
+            next = candidates[i];
         }
     }
-    return NemoThumbnailCache::None;
+    return next;
 }
 
 unsigned decreaseSize(unsigned size, unsigned screenWidth, unsigned screenHeight)
 {
     const unsigned candidates[] = { screenHeight, screenWidth, NemoThumbnailCache::ExtraLarge, NemoThumbnailCache::Large,
                                     NemoThumbnailCache::Medium, NemoThumbnailCache::Small };
-    for (int i = 0; i < lengthOf(candidates) - 1; ++i) {
-        if (candidates[i] == size) {
-            return candidates[i] + 1;
+    unsigned next = NemoThumbnailCache::None;
+    for (int i = 0; i < lengthOf(candidates); ++i) {
+        if (candidates[i] < size && candidates[i] > next) {
+            next = candidates[i];
         }
     }
-    return NemoThumbnailCache::None;
+    return next;
 }
 
 unsigned nextSize(unsigned size, unsigned screenWidth, unsigned screenHeight, bool unbounded)
@@ -461,7 +463,7 @@ NemoThumbnailCache::ThumbnailData NemoThumbnailCache::generateImageThumbnail(con
             return NemoThumbnailCache::ThumbnailData(path, QImage(), requestedSize);
         }
 
-        QImage img = readImageThumbnail(&ir, QSize(requestedSize, requestedSize), crop, Qt::FastTransformation);
+        QImage img = readImageThumbnail(&ir, QSize(requestedSize, requestedSize), crop, Qt::SmoothTransformation);
 
         if (img.data_ptr() && !img.data_ptr()->checkForAlphaPixels()) {
             convertImageToFormat(&img, QImage::Format_RGB32);
